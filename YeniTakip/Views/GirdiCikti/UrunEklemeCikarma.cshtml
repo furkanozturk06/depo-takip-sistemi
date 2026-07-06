@@ -1,0 +1,220 @@
+@model YeniTakip.Models.UrunDetaylar
+
+@{
+    ViewBag.Title = "Ürün Ekleme / Çıkarma";
+    Layout = "~/Views/Shared/_LayoutPage.cshtml";
+}
+
+<script src="~/vendor/jquery/jquery.min.js"></script>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-8">
+            <div class="container">
+                <h2>Ürün Ekleme / Çıkarma</h2>
+                @using (Html.BeginForm("UrunEklemeCikarma", "GirdiCikti", FormMethod.Post, new { @class = "grey-corner-box", @id = "girdicikti-form", @name = "register_form" }))
+                {
+                    <div class="form-horizontal">
+                        <div class="form-group">
+                            <label class="control-label col-md-4" for="urunkodu">Ürün Kodu:</label>
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-sm-4">
+                                        <input class="form-control" id="urunkodu" placeholder="Kodunu Giriniz" name="UrunKodu" value="@Model.UrunKodu">
+                                    </div>
+                                    <div class="col-sm-5">
+                                        <button type="button" id="btnDty" class="btn btn-success">Ürün Detayları</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="control-label col-sm-2" for="scltHrkt">Hareket Türü :</label>
+                            <div class="col-sm-7">
+                                <select class="form-control" id="scltHrkt" onchange="scltHareket()" name="HareketTurID">
+                                    <option value="">-- Seçiniz --</option>
+                                    @if (ViewBag.hareketbilgileri != null)
+                                    {
+                                        foreach (var item in ViewBag.hareketbilgileri)
+                                        {
+                                            <option value="@item.HareketTurID">@item.HareketTurAdi</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group" id="klnc">
+                            <label class="control-label col-sm-2" for="KullaniciID">Kullanıcı :</label>
+                            <div class="col-sm-7">
+                                <select class="form-control" name="KullaniciID">
+                                    <option value="">-- Seçiniz --</option>
+                                    @if (ViewBag.kullanicibilgileri != null)
+                                    {
+                                        foreach (var item in ViewBag.kullanicibilgileri)
+                                        {
+                                            <option value="@item.KullaniciID">@item.KullaniciAdi</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group" id="tdrk">
+                            <label class="control-label col-sm-2" for="TedarikciID">Tedarikçi:</label>
+                            <div class="col-sm-7">
+                                <select class="form-control" name="TedarikciID">
+                                    <option value="">-- Seçiniz --</option>
+                                    @if (ViewBag.tedarikcibilgileri != null)
+                                    {
+                                        foreach (var item in ViewBag.tedarikcibilgileri)
+                                        {
+                                            <option value="@item.TedarikciID">@item.TedarikciAdi</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-sm-2" for="Deposecme">Depo :</label>
+                            <div class="col-sm-7">
+                                <select id="Deposecme" class="form-control" name="DepoID">
+                                    <option value="">-- Seçiniz --</option>
+                                    @if (ViewBag.depoidleri != null)
+                                    {
+                                        foreach (var item in ViewBag.depoidleri)
+                                        {
+                                            <option value="@item.DepoID">@item.DepoAdi</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-sm-2" for="Tarih">Tarih</label>
+                            <div class="col-sm-7">
+                                <input type="date" name="Tarih" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-sm-2" for="UrunAdeti">Ürün Adeti :</label>
+                            <div class="col-sm-7">
+                                <input type="number" class="form-control" name="UrunAdeti" value="@Model.UrunAdeti">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-sm-offset-2 col-sm-10">
+                                <button type="submit" class="btn btn-success">Kaydet</button>
+                                <button type="button" id="btnRpr" class="btn btn-info">İşlem Raporu Getir</button>
+                            </div>
+                        </div>
+                        <div class="col-sm-10">
+                            @if (ViewBag.durum3 != null)
+                            {
+                                <span style="color:darkred">@ViewBag.durum3</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-md-4 mt-4">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Ürün Adı</th>
+                        <th>Ürün Boyutu</th>
+                        <th>Ürün Adeti</th>
+                    </tr>
+                </thead>
+                <tbody id="sutunlar">
+                </tbody>
+            </table>
+
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>İşlem Geçmişi</th>
+                    </tr>
+                </thead>
+                <tbody id="raportablosu">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        scltHareket();
+
+        // Ürün detaylarını getir
+        $('#btnDty').click(function () {
+            $.ajax({
+                type: "POST",
+                url: "@Url.Action("UrunGetir", "GirdiCikti")",
+                data: { UrunKod: $('#urunkodu').val() },
+                dataType: "json",
+                success: function (response) {
+                    $('#sutunlar').html("");
+                    if (response.UrunID != 0) {
+                        var satir = "<tr><td>" + response.UrunAdi + "</td><td>" + response.UrunBoyutu + "</td><td>" + response.UrunAdeti + "</td></tr>";
+                        $('#sutunlar').append(satir);
+                    }
+                    else {
+                        alert("Ürün Bulunamadı");
+                    }
+                }
+            });
+        });
+
+        // İşlem raporunu getir
+        $('#btnRpr').click(function () {
+            $.ajax({
+                type: "POST",
+                url: "@Url.Action("RaporGetir", "GirdiCikti")",
+                data: { UrunKod: $('#urunkodu').val() },
+                dataType: "json",
+                success: function (response) {
+                    $('#raportablosu').html("");
+                    if (response.UrunID != 0 && response.Hareketler && response.Hareketler.length > 0) {
+                        $.each(response.Hareketler, function (i, h) {
+                            var tarih = h.Tarih ? new Date(parseInt(h.Tarih.substr(6))).toLocaleDateString() : "";
+                            var satir = "<tr><td>" + tarih + " tarihinde " + h.UrunAdi + " ürününden " +
+                                h.UrunAdeti + " adet, " + h.DepoAdi + " deposunda " + h.HareketTurAdi + " işlemi yapılmıştır.</td></tr>";
+                            $('#raportablosu').append(satir);
+                        });
+                    }
+                    else {
+                        alert("Bu ürüne ait işlem kaydı bulunamadı.");
+                    }
+                }
+            });
+        });
+    });
+
+    // Hareket türü adına göre Kullanıcı / Tedarikçi alanını gösterip gizler.
+    function scltHareket() {
+        var secim = document.getElementById('scltHrkt');
+        var klnc = document.getElementById('klnc');
+        var tdrk = document.getElementById('tdrk');
+        if (!secim) { return; }
+
+        var metin = secim.options[secim.selectedIndex] ? secim.options[secim.selectedIndex].text.toLowerCase() : "";
+
+        if (metin.indexOf("çık") > -1 || metin.indexOf("cik") > -1) {
+            // Çıkış: tedarikçi gerekmez
+            tdrk.style.display = 'none';
+            klnc.style.display = '';
+        }
+        else if (metin.indexOf("gir") > -1) {
+            // Giriş: kullanıcı ve tedarikçi birlikte
+            klnc.style.display = '';
+            tdrk.style.display = '';
+        }
+        else {
+            klnc.style.display = '';
+            tdrk.style.display = '';
+        }
+    }
+</script>

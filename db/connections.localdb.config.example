@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SQL Server LocalDB ile hizli demo icin ornek baglanti dosyasi.
+
+  Kullanim:
+    1. db\demo_setup.sql scriptini LocalDB uzerinde calistirin:
+         sqlcmd -S "(localdb)\MSSQLLocalDB" -i db\demo_setup.sql
+    2. Bu dosyanin icerigini YeniTakip\connections.config olarak kopyalayin.
+    3. Uygulamayi Visual Studio / IIS Express uzerinden calistirin.
+
+  NOT: connections.config .gitignore ile haric tutulur; bu ornek dosya
+  gercek parola icermez ve guvenle paylasilabilir. LocalDB, Windows
+  entegre kimlik dogrulamasi kullandigi icin parola gerekmez.
+-->
+<connectionStrings>
+  <add name="STEmreDBEntities3"
+       connectionString="metadata=res://*/Model1.csdl|res://*/Model1.ssdl|res://*/Model1.msl;provider=System.Data.SqlClient;provider connection string=&quot;data source=(localdb)\MSSQLLocalDB;initial catalog=STEmreDB;integrated security=True;MultipleActiveResultSets=True;App=EntityFramework&quot;"
+       providerName="System.Data.EntityClient" />
+</connectionStrings>
